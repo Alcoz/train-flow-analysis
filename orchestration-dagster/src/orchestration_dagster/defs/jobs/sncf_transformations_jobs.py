@@ -64,10 +64,11 @@ sncf_time_series_delay_job = dg.define_asset_job(
 
 # Features of the delay prediction for day D, since 2026-09-16. Reads the Gold
 # files of fact_train_trips and fact_train_alerts up to D-1, so it runs after
-# the delay and train alerts jobs of D-1.
+# the delay and train alerts jobs of D-1. dim_trips names the stops of these
+# trains, for the predictions page of the dashboard.
 sncf_ml_features_job = dg.define_asset_job(
     name="sncf_ml_features_job",
-    selection=dg.AssetSelection.assets("ml_delay_features"),
+    selection=dg.AssetSelection.assets("ml_delay_features", "dim_trips"),
     partitions_def=ml_features_partitions,
 )
 

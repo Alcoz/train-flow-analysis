@@ -67,6 +67,7 @@ The dbt project in [`data-eng/dbt_data_pipeline`](data-eng/dbt_data_pipeline) ru
 - `agg_daily_route` — daily counts per line, behind the weekly delay and cancellation views
 - `time_series_delay` — forecast arrival delay of each train, for every real-time snapshot within its planned running window, for the delay prediction
 - `ml_delay_features` — features of each train of the day, known before the day starts, for the delay prediction
+- `dim_trips` — origin and destination stops of the trains of `ml_delay_features`, with their planned times, for the predictions page of the dashboard
 - `dim_alerts` — service alerts of the day, classified by category and reason
 - `fact_train_alerts` — one row per alert and affected train, behind the weekly alert views
 
@@ -83,7 +84,7 @@ Models enforce contracts and are covered by dbt tests (uniqueness, not-null, acc
 | `sncf_alerts_preparation_job` | Silver alerts, `dim_alerts` (partitions since 2026-10-07, start of the alerts collection) | Every day at 03:00, previous day's partition |
 | `sncf_train_alerts_preparation_job` | `fact_train_alerts`, from the Gold files of the two jobs above | Every day at 03:30, previous day's partition |
 | `sncf_time_series_delay_job` | `time_series_delay`, from the Gold `fact_train_trips` of the day (partitions since 2026-09-14) | None, launched by hand, after the getters in the queue |
-| `sncf_ml_features_job` | `ml_delay_features`, from the Gold `fact_train_trips` and `fact_train_alerts` up to the day before (partitions since 2026-09-16, up to the current day) | Every day at 04:00, current day's partition |
+| `sncf_ml_features_job` | `ml_delay_features` then `dim_trips`, from the Gold `fact_train_trips` and `fact_train_alerts` up to the day before (partitions since 2026-09-16, up to the current day) | Every day at 04:00, current day's partition |
 | `sncf_ml_training_job` | `ml_training_dataset`: a new frozen training dataset version under `data/ml/datasets/<version>/`, then `ml_delay_model`: models trained on it, the best promoted to champion when it deserves it (see [`delay_prediction/`](delay_prediction/README.md)) | Monday 05:00 |
 | `sncf_ml_prediction_job` | `ml_delay_predictions`: the champion predicts the trains of the day, under `data/ml/predictions/date=D/` | Every day at 04:30, current day's partition |
 | `sncf_ml_monitoring_job` | `ml_delay_monitoring`: Evidently reports (drift, precision, recall, F1) of the predictions of the day before, Discord alert on failed tests | Every day at 04:30, previous day's partition |

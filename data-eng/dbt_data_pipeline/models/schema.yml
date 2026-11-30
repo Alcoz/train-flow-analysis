@@ -367,6 +367,54 @@ models:
         description: "Alerts affecting a train of the line on D-1; null when no alert is stored for D-1."
         data_type: integer
 
+  - name: dim_trips
+    description: "Trains of ml_delay_features with the names and planned times of their origin and destination stops, in the same GTFS version."
+    config:
+      meta:
+        purpose: "Trains of the day as a traveller reads them, in the predictions page of the dashboard."
+        status: active
+      contract: {enforced: true}
+    constraints:
+      - type: primary_key
+        columns: [trip_id, date]
+        warn_unsupported: false
+    # Tests read only the partition of the run, as for ml_delay_features
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [trip_id, date]
+          config:
+            where: "date = '{{ var('today', run_started_at.strftime('%Y-%m-%d')) }}'"
+    columns:
+      - name: date
+        description: "Service day of the train (day D)."
+        data_type: date
+      - name: trip_id
+        description: "GTFS trip_id of the train, as in ml_delay_features."
+        data_type: varchar
+      - name: origin_stop_name
+        description: "Name of the first stop of the train."
+        data_type: varchar
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+                where: "date = '{{ var('today', run_started_at.strftime('%Y-%m-%d')) }}'"
+      - name: departure_time
+        description: "Planned departure from the first stop, local time (Europe/Paris)."
+        data_type: timestamp
+      - name: destination_stop_name
+        description: "Name of the last stop of the train."
+        data_type: varchar
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+                where: "date = '{{ var('today', run_started_at.strftime('%Y-%m-%d')) }}'"
+      - name: arrival_time
+        description: "Planned arrival at the last stop, local time (Europe/Paris); on D+1 for a train arriving after midnight."
+        data_type: timestamp
+
   - name: fact_train_alerts
     description: "One row per alert and affected train of the service date: the alert lists the train number in its last version of the day, and the day falls within one of its active periods. Keys: (alert_id, date) to dim_alerts, (route_id, date) to dim_routes, date to dim_dates. Not checked by relationships tests: the dimensions are built by other jobs, whose DuckDB this run cannot see."
     config:

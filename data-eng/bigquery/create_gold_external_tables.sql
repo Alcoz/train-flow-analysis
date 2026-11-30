@@ -63,6 +63,14 @@ OPTIONS (
   hive_partition_uri_prefix = 'gs://sncf-bucket/data/gold/dim_routes'
 );
 
+CREATE OR REPLACE EXTERNAL TABLE gold.dim_trips
+WITH PARTITION COLUMNS (date DATE)
+OPTIONS (
+  format = 'PARQUET',
+  uris = ['gs://sncf-bucket/data/gold/dim_trips/*'],
+  hive_partition_uri_prefix = 'gs://sncf-bucket/data/gold/dim_trips'
+);
+
 
 -- Not partitioned: dbt-duckdb writes a single file at {external_root}/dim_dates.parquet
 
