@@ -91,5 +91,6 @@ The scripts only create: after a model is renamed, drop the old table or view
 
 - [docs/business_rules.md](docs/business_rules.md): indicators, train status, alert classification
 - [docs/silver_tables.md](docs/silver_tables.md): Silver tables, paths and columns
+- [docs/dashboard.md](docs/dashboard.md): pages of the Looker Studio report, their sources and fields
 - [dbt_data_pipeline/models/schema.yml](dbt_data_pipeline/models/schema.yml): Gold models, columns, tests and purpose
 - [dbt_data_pipeline/models/exposures.yml](dbt_data_pipeline/models/exposures.yml): BigQuery views and the models they read

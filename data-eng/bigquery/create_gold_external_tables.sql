@@ -71,6 +71,15 @@ OPTIONS (
   hive_partition_uri_prefix = 'gs://sncf-bucket/data/gold/dim_trips'
 );
 
+-- Predictions of the delay prediction champion, written by the Dagster asset
+-- ml_delay_predictions (not dbt): gs://sncf-bucket/data/ml/predictions/date=YYYY-MM-DD/predictions.parquet
+-- Not hive partitioned: the files already hold their `date` column.
+CREATE OR REPLACE EXTERNAL TABLE gold.ml_delay_predictions
+OPTIONS (
+  format = 'PARQUET',
+  uris = ['gs://sncf-bucket/data/ml/predictions/*']
+);
+
 
 -- Not partitioned: dbt-duckdb writes a single file at {external_root}/dim_dates.parquet
 
