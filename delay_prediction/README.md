@@ -59,7 +59,7 @@ make train-models
 
 ## Prediction and monitoring
 
-Every day at 04:30, the Dagster job `sncf_ml_prediction_job` predicts the trains of the day with the champion ([`predictions.py`](src/delay_prediction/predictions.py)), from their features: `data/ml/predictions/date=D/predictions.parquet`, with the `champion_version` that made them.
+Every day at 04:30, the Dagster job `sncf_ml_prediction_job` predicts the trains of the day with the champion ([`predictions.py`](src/delay_prediction/predictions.py)), from their features: `data/ml/predictions/date=D/predictions.parquet`, with the `prediction` (late or not, after the threshold), the `late_probability` (`predict_proba` of the champion) and the `champion_version` that made them.
 
 The day after, once the trains have run, `sncf_ml_monitoring_job` compares them to the delays with Evidently ([`monitoring.py`](src/delay_prediction/monitoring.py)), in two reports:
 

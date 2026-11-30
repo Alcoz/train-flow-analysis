@@ -17,6 +17,7 @@ from delay_prediction.monitoring import (
 )
 from delay_prediction.predictions import (
     CHAMPION_VERSION,
+    LATE_PROBABILITY,
     PREDICTION,
     predict,
     predict_day,
@@ -92,6 +93,7 @@ def test_predictions_of_the_day_are_written_with_the_champion_version(bucket):
     assert predictions.height == 50
     assert predictions[CHAMPION_VERSION].unique().to_list() == [version]
     assert predictions["date"].unique().to_list() == [DAY]
+    assert predictions[LATE_PROBABILITY].is_between(0, 1).all()
 
 
 def test_target_is_added_to_the_predictions_of_the_trains_that_ran():

@@ -26,6 +26,7 @@ from delay_prediction.registry import CHAMPION_ALIAS
 
 PREDICTIONS_PREFIX = "data/ml/predictions"
 PREDICTION = "prediction"
+LATE_PROBABILITY = "late_probability"
 CHAMPION_VERSION = "champion_version"
 
 
@@ -47,11 +48,13 @@ def champion_version(model_name: str) -> str:
 
 
 def predict(model, day_features: pl.DataFrame, version: str) -> pl.DataFrame:
-    """Return the trains with their features, their prediction and the champion version."""
+    """Return the trains with their features, their prediction, its late probability and the champion version."""
+    trains = features(day_features)
     return day_features.select(
         *KEY_COLUMNS, *ID_COLUMNS, *FEATURE_COLUMNS
     ).with_columns(
-        pl.Series(PREDICTION, model.predict(features(day_features))),
+        pl.Series(PREDICTION, model.predict(trains)),
+        pl.Series(LATE_PROBABILITY, model.predict_proba(trains)[:, 1]),
         pl.lit(version).alias(CHAMPION_VERSION),
     )
 
